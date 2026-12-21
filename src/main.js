@@ -5,6 +5,7 @@ import Gdk from 'gi://Gdk?version=4.0';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
+import System from 'system';
 
 import {
     detectG13ActiveProfile,
@@ -41,6 +42,7 @@ import {
     WindowLifecycle,
 } from './application.js';
 import {StatusNotifier} from './status-notifier.js';
+import {AutostartEntry, BACKGROUND_OPTION} from './autostart.js';
 
 let stylesLoaded = false;
 
@@ -118,6 +120,37 @@ function createMainWindow(app) {
     });
     deviceStatus.add(keypadRow);
     deviceStatus.add(thumbstickRow);
+
+    const autostartEntry = new AutostartEntry();
+    const autostartCheck = new Gtk.CheckButton({
+        active: autostartEntry.enabled,
+        valign: Gtk.Align.CENTER,
+    });
+    const autostartRow = new Adw.ActionRow({
+        title: 'Start when the desktop starts',
+        subtitle: 'Run in the background after you log in so mappings are ' +
+            'active without opening the window',
+        activatable_widget: autostartCheck,
+    });
+    autostartRow.add_prefix(autostartCheck);
+    autostartCheck.connect('toggled', () => {
+        try {
+            autostartEntry.setEnabled(autostartCheck.active);
+            autostartRow.tooltip_text = null;
+        } catch (error) {
+            autostartRow.tooltip_text =
+                `Unable to change startup setting: ${error.message}`;
+            const enabled = autostartEntry.enabled;
+
+            if (autostartCheck.active !== enabled)
+                autostartCheck.active = enabled;
+        }
+    });
+
+    const startupGroup = new Adw.PreferencesGroup({
+        title: 'Startup',
+    });
+    startupGroup.add(autostartRow);
 
     const liveInputHeading = new Gtk.Label({
         label: 'Live input',
@@ -618,6 +651,7 @@ function createMainWindow(app) {
     content.append(version);
     content.append(message);
     content.append(deviceStatus);
+    content.append(startupGroup);
     content.append(liveInputHeading);
     content.append(liveInputStatus);
     content.append(keyboardOutputStatus);
@@ -678,6 +712,30 @@ function createMainWindow(app) {
 
 const windowLifecycle = new WindowLifecycle(() => createMainWindow(application));
 let statusNotifier = null;
+let startInBackground = false;
+
+application.add_main_option(
+    BACKGROUND_OPTION,
+    0,
+    GLib.OptionFlags.NONE,
+    GLib.OptionArg.NONE,
+    'Start without opening the window, such as at desktop login',
+    null,
+);
+
+application.connect('handle-local-options', (app, options) => {
+    if (!options.contains(BACKGROUND_OPTION))
+        return -1;
+
+    app.register(null);
+
+    // An instance is already running, so leave its window as it is.
+    if (app.get_is_remote())
+        return 0;
+
+    startInBackground = true;
+    return -1;
+});
 
 application.connect('startup', app => {
     app.hold();
@@ -688,11 +746,19 @@ application.connect('startup', app => {
     });
 });
 
-application.connect('activate', () => windowLifecycle.activate());
+application.connect('activate', () => {
+    if (startInBackground) {
+        startInBackground = false;
+        windowLifecycle.start();
+        return;
+    }
+
+    windowLifecycle.activate();
+});
 
 application.connect('shutdown', () => {
     statusNotifier?.stop();
     windowLifecycle.stop();
 });
 
-application.run(ARGV);
+application.run([System.programInvocationName, ...ARGV]);

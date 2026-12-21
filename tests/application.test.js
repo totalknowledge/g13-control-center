@@ -18,7 +18,7 @@ assertEqual(
     'exports the D-Bus application ID',
 );
 assertEqual(APPLICATION_NAME, 'G13 Control Center', 'exports the application name');
-assertEqual(APPLICATION_VERSION, '0.1.3', 'exports the release version');
+assertEqual(APPLICATION_VERSION, '0.1.4', 'exports the release version');
 
 let invalidFactoryRejected = false;
 try {
@@ -47,9 +47,14 @@ const lifecycle = new WindowLifecycle(() => {
 });
 
 assertEqual(lifecycle.window, null, 'starts without a window');
+const startedWindow = lifecycle.start();
+assertEqual(createCount, 1, 'creates the window when started in the background');
+assertEqual(presentCount, 0, 'does not present a background-started window');
+assertEqual(lifecycle.window, startedWindow, 'keeps the background-started window');
 const firstWindow = lifecycle.activate();
 const secondWindow = lifecycle.activate();
 assertEqual(firstWindow, secondWindow, 'reuses the window on repeated activation');
+assertEqual(firstWindow, startedWindow, 'presents the background-started window');
 assertEqual(createCount, 1, 'creates only one window');
 assertEqual(presentCount, 2, 'presents the existing window again');
 lifecycle.hide();

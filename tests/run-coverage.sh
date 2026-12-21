@@ -10,6 +10,7 @@ mkdir -p "$coverage_directory"
 
 gjs \
     --coverage-prefix="file://$project_root/src/application.js" \
+    --coverage-prefix="file://$project_root/src/autostart.js" \
     --coverage-prefix="file://$project_root/src/device-detector.js" \
     --coverage-prefix="file://$project_root/src/input-monitor.js" \
     --coverage-prefix="file://$project_root/src/key-mappings.js" \

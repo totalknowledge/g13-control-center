@@ -7,7 +7,7 @@
 
 A native GNOME application for configuring the Logitech G13. The interface is written in
 GJS with GTK4 and libadwaita. Rust is reserved for background components that need it.
-The current release is **0.1.3**.
+The current release is **0.1.4**.
 
 ## Install
 
@@ -15,13 +15,13 @@ Install the Debian package directly or open it with a graphical software
 center:
 
 ```bash
-sudo apt install ./g13-control-center_0.1.3_amd64.deb
+sudo apt install ./g13-control-center_0.1.4_amd64.deb
 ```
 
 Prebuilt Debian packages and source archives are available from the
 [GitHub releases page](https://github.com/aretedriver/g13-control-center/releases).
 Choose the `.deb` matching your machine architecture, or download the
-`g13-control-center-0.1.3.tar.gz` source archive.
+`g13-control-center-0.1.4.tar.gz` source archive.
 
 The package installs the application, compiled Rust helper, desktop and D-Bus
 activation metadata, on-demand systemd user service, uinput module-load
@@ -63,14 +63,14 @@ metadata, and udev rule. For an `amd64` build, the local paths are:
 | Temporary package filesystem | `debian/g13-control-center/` |
 | Generated dependency variables | `debian/g13-control-center.substvars` |
 | Debian package file list | `debian/files` |
-| Installable package | `dist/g13-control-center_0.1.3_amd64.deb` |
-| Build information | `dist/g13-control-center_0.1.3_amd64.buildinfo` |
-| Changes manifest | `dist/g13-control-center_0.1.3_amd64.changes` |
+| Installable package | `dist/g13-control-center_0.1.4_amd64.deb` |
+| Build information | `dist/g13-control-center_0.1.4_amd64.buildinfo` |
+| Changes manifest | `dist/g13-control-center_0.1.4_amd64.changes` |
 
 Install that local artifact with:
 
 ```bash
-sudo apt install ./dist/g13-control-center_0.1.3_amd64.deb
+sudo apt install ./dist/g13-control-center_0.1.4_amd64.deb
 ```
 
 Replace `amd64` with the value reported by
@@ -90,9 +90,9 @@ builders, the final artifacts are placed one directory above the source tree:
 
 | Contents | Standard location |
 | --- | --- |
-| Installable package | `../g13-control-center_0.1.3_amd64.deb` |
-| Build information | `../g13-control-center_0.1.3_amd64.buildinfo` |
-| Changes manifest | `../g13-control-center_0.1.3_amd64.changes` |
+| Installable package | `../g13-control-center_0.1.4_amd64.deb` |
+| Build information | `../g13-control-center_0.1.4_amd64.buildinfo` |
+| Changes manifest | `../g13-control-center_0.1.4_amd64.changes` |
 
 The Cargo output and temporary package filesystem remain at `build/` and
 `debian/g13-control-center/` in both workflows. Distribution build systems may
@@ -155,6 +155,13 @@ Center**, or choose **Exit** to stop the application completely. Desktop
 environments that do not provide StatusNotifier support may require their usual
 AppIndicator/status-tray extension.
 
+Check **Start when the desktop starts** in the main window to launch G13 Control
+Center automatically when you log in. It writes a freedesktop autostart entry to
+`~/.config/autostart/io.github.aretedriver.G13ControlCenter.desktop`, which GNOME
+and KDE Plasma both honor, and unchecking it removes the entry. The autostart
+entry runs `g13-control-center --background`, which starts device monitoring and
+mappings without opening the window.
+
 The application version is displayed directly in the main window.
 
 The device status panel detects the G13 gaming keypad and thumbstick independently from the
@@ -173,7 +180,9 @@ two keys together. The stick selector is disabled in those keyboard modes.
 The color picker below the L-key row controls the shared LCD/key backlight
 color, and the adjacent selector controls its brightness. The physical `*`
 button is the G13's hardware backlight on/off toggle, so press it once if the
-backlight status says it is off.
+backlight status says it is off. The on-screen G13 is drawn with a dark body
+and keys like the hardware, and its key legends follow the selected backlight
+color, turning gray while the backlight is off.
 
 Mapped presses and thumbstick output are emitted by Rust-backed Linux uinput
 devices. Because they appear as normal kernel keyboard and gamepad devices,
