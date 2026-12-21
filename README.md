@@ -11,17 +11,24 @@ The current release is **0.1.4**.
 
 ## Install
 
+Download the 0.1.4 release for your machine:
+
+| Download | Use it for |
+| --- | --- |
+| [g13-control-center_0.1.4_amd64.deb](https://github.com/totalknowledge/g13-control-center/releases/download/v0.1.4/g13-control-center_0.1.4_amd64.deb) | 64-bit Intel and AMD PCs |
+| [g13-control-center_0.1.4_arm64.deb](https://github.com/totalknowledge/g13-control-center/releases/download/v0.1.4/g13-control-center_0.1.4_arm64.deb) | 64-bit ARM machines |
+| [g13-control-center-0.1.4.tar.gz](https://github.com/totalknowledge/g13-control-center/releases/download/v0.1.4/g13-control-center-0.1.4.tar.gz) | Source archive |
+
+Run `dpkg --print-architecture` if you are unsure which `.deb` matches your
+machine. Older versions are on the
+[GitHub releases page](https://github.com/totalknowledge/g13-control-center/releases).
+
 Install the Debian package directly or open it with a graphical software
 center:
 
 ```bash
 sudo apt install ./g13-control-center_0.1.4_amd64.deb
 ```
-
-Prebuilt Debian packages and source archives are available from the
-[GitHub releases page](https://github.com/aretedriver/g13-control-center/releases).
-Choose the `.deb` matching your machine architecture, or download the
-`g13-control-center-0.1.4.tar.gz` source archive.
 
 The package installs the application, compiled Rust helper, desktop and D-Bus
 activation metadata, on-demand systemd user service, uinput module-load
