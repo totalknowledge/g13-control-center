@@ -1,3 +1,13 @@
+g13-control-center (0.1.4) unstable; urgency=medium
+
+  * Add a "Start when the desktop starts" option that launches the controller
+    in the background at login through a freedesktop autostart entry.
+  * Restyle the G13 device view to resemble the hardware, with key legends
+    following the HUD backlight color.
+  * Fix blank system tray menu labels.
+
+ -- Bryan Patrick Coleman <totalknowledge@gmail.com>  Mon, 21 Dec 2026 08:45:00 -0500
+
 g13-control-center (0.1.3) unstable; urgency=medium
 
   * Keep the controller active in the system tray when its window is closed.

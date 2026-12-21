@@ -34,23 +34,23 @@ const menu = new StatusMenu(
     () => activateCount++,
     () => exitCount++,
 );
-assertEqual(menu.GetLayout(0, -1, [])[0], 1, 'exports menu revision one');
-assertEqual(menu.GetGroupProperties([], []).at(0).length, 2, 'exports all properties');
-assertEqual(menu.GetGroupProperties([99], []).at(0).length, 0, 'ignores unknown IDs');
-assertEqual(menu.GetProperty(1, 'label')[0].deepUnpack(), 'G13 Control Center', 'gets a property');
-assertEqual(menu.GetProperty(99, 'missing')[0].deepUnpack(), '', 'handles missing properties');
+assertEqual(menu.GetLayout(0, -1, []).recursiveUnpack()[0], 1, 'exports menu revision one');
+assertEqual(menu.GetGroupProperties([], []).recursiveUnpack()[0].length, 2, 'exports all properties');
+assertEqual(menu.GetGroupProperties([99], []).recursiveUnpack()[0].length, 0, 'ignores unknown IDs');
+assertEqual(menu.GetProperty(1, 'label').recursiveUnpack()[0], 'G13 Control Center', 'gets a property');
+assertEqual(menu.GetProperty(99, 'missing').recursiveUnpack()[0], '', 'handles missing properties');
 menu.Event(1, 'opened', new GLib.Variant('s', ''), 0);
 menu.Event(1, 'clicked', new GLib.Variant('s', ''), 0);
 assertEqual(activateCount, 1, 'activates the window from the menu');
 assertEqual(menu.EventGroup([
     [2, 'clicked', new GLib.Variant('s', ''), 0],
     [99, 'clicked', new GLib.Variant('s', ''), 0],
-])[0][0], 99, 'reports invalid grouped event IDs');
+]).recursiveUnpack()[0][0], 99, 'reports invalid grouped event IDs');
 assertEqual(exitCount, 1, 'exits from the menu');
-assertEqual(menu.AboutToShow(1)[0], false, 'does not request menu refreshes');
-assertEqual(menu.AboutToShowGroup([1, 99])[1][0], 99, 'reports unknown show IDs');
+assertEqual(menu.AboutToShow(1).recursiveUnpack()[0], false, 'does not request menu refreshes');
+assertEqual(menu.AboutToShowGroup([1, 99]).recursiveUnpack()[1][0], 99, 'reports unknown show IDs');
 
-const item = new StatusItem('G13 Control Center 0.1.3', 'input-gaming-symbolic', () => {
+const item = new StatusItem('G13 Control Center 0.1.4', 'input-gaming-symbolic', () => {
     activateCount++;
 });
 item.Activate(0, 0);

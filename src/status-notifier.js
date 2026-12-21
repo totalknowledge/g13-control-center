@@ -37,7 +37,7 @@ const ITEM_XML = `
   </interface>
 </node>`;
 
-const MENU_XML = `
+export const MENU_XML = `
 <node>
   <interface name="com.canonical.dbusmenu">
     <method name="GetLayout">
@@ -128,24 +128,27 @@ export class StatusMenu {
         ]);
     }
 
+    // Every handler returns a complete GLib.Variant tuple. When a plain JS
+    // array is returned, GJS wraps it again for single out-argument methods,
+    // which made GetGroupProperties fail and left the tray menu labels blank.
     GetLayout(_parentId, _recursionDepth, propertyNames) {
-        return [1, menuLayout(propertyNames)];
+        return new GLib.Variant('(u(ia{sv}av))', [1, menuLayout(propertyNames)]);
     }
 
     GetGroupProperties(ids, propertyNames) {
         const requestedIds = ids.length === 0
             ? STATUS_MENU_ITEMS.map(item => item.id)
             : ids;
-        return [requestedIds
+        return new GLib.Variant('(a(ia{sv}))', [requestedIds
             .map(id => STATUS_MENU_ITEMS.find(item => item.id === id))
             .filter(item => item !== undefined)
-            .map(item => [item.id, itemProperties(item, propertyNames)])];
+            .map(item => [item.id, itemProperties(item, propertyNames)])]);
     }
 
     GetProperty(id, name) {
         const item = STATUS_MENU_ITEMS.find(candidate => candidate.id === id);
         const properties = item === undefined ? {} : itemProperties(item);
-        return [properties[name] ?? new GLib.Variant('s', '')];
+        return new GLib.Variant('(v)', [properties[name] ?? new GLib.Variant('s', '')]);
     }
 
     Event(id, eventId, _data, _timestamp) {
@@ -161,15 +164,15 @@ export class StatusMenu {
             else
                 errors.push(id);
         }
-        return [errors];
+        return new GLib.Variant('(ai)', [errors]);
     }
 
     AboutToShow(_id) {
-        return [false];
+        return new GLib.Variant('(b)', [false]);
     }
 
     AboutToShowGroup(ids) {
-        return [[], ids.filter(id => !this._callbacks.has(id))];
+        return new GLib.Variant('(aiai)', [[], ids.filter(id => !this._callbacks.has(id))]);
     }
 }
 

@@ -1,6 +1,6 @@
 export const APPLICATION_ID = 'io.github.aretedriver.G13ControlCenter';
 export const APPLICATION_NAME = 'G13 Control Center';
-export const APPLICATION_VERSION = '0.1.3';
+export const APPLICATION_VERSION = '0.1.4';
 
 export class WindowLifecycle {
     constructor(createWindow) {
@@ -15,12 +15,17 @@ export class WindowLifecycle {
         return this._managedWindow?.window ?? null;
     }
 
-    activate() {
+    start() {
         if (this._managedWindow === null)
             this._managedWindow = this._createWindow();
 
-        this._managedWindow.window.present();
         return this._managedWindow.window;
+    }
+
+    activate() {
+        const window = this.start();
+        window.present();
+        return window;
     }
 
     hide() {

@@ -15,50 +15,76 @@ const PROGRAMMABLE_CONTROL_SET = new Set(PROGRAMMABLE_CONTROLS);
 const PROFILE_CONTROL_SET = new Set(PROFILES);
 
 export const G13_LAYOUT_CSS = `
+@define-color g13_hud_color ${DEFAULT_HUD_COLOR};
+@define-color g13_body_color #101211;
+@define-color g13_key_color #232625;
+@define-color g13_key_edge_color #3a3e3c;
+
 .g13-panel {
     padding: 16px;
-    border: 1px solid alpha(@window_fg_color, 0.12);
+    border: 1px solid #2c302e;
     border-radius: 12px;
-    background-color: alpha(@window_fg_color, 0.045);
+    color: #d6dbd8;
+    background-color: @g13_body_color;
 }
 
 .g13-key {
     min-width: 38px;
     min-height: 28px;
     padding: 5px 7px;
-    border: 1px solid alpha(@window_fg_color, 0.18);
+    border: 1px solid @g13_key_edge_color;
     border-radius: 7px;
-    background-color: alpha(@window_fg_color, 0.08);
+    color: @g13_hud_color;
+    background-color: @g13_key_color;
     font-weight: 700;
 }
 
 .g13-key.active-profile {
-    color: @accent_color;
-    border-color: @accent_bg_color;
-    background-color: alpha(@accent_bg_color, 0.18);
-    box-shadow: 0 0 0 2px alpha(@accent_bg_color, 0.18);
+    color: @g13_hud_color;
+    border-color: @g13_hud_color;
+    background-color: mix(@g13_key_color, @g13_hud_color, 0.18);
+    box-shadow: 0 0 6px 1px alpha(@g13_hud_color, 0.45);
 }
 
 .g13-key.pressed {
-    color: @accent_fg_color;
-    border-color: @accent_bg_color;
-    background-color: @accent_bg_color;
-    box-shadow: 0 0 0 2px alpha(@accent_bg_color, 0.28);
+    color: @g13_body_color;
+    border-color: @g13_hud_color;
+    background-color: @g13_hud_color;
+    box-shadow: 0 0 8px 2px alpha(@g13_hud_color, 0.5);
 }
 
 .g13-key.g13-programmable:hover,
 .g13-key.g13-profile:hover {
-    background-color: alpha(@accent_bg_color, 0.16);
+    background-color: mix(@g13_key_color, @g13_hud_color, 0.14);
 }
 
 .g13-assignment {
     font-size: 0.78em;
     font-weight: 500;
-    color: alpha(@window_fg_color, 0.7);
+    color: alpha(@g13_hud_color, 0.72);
 }
 
 .g13-key.pressed .g13-assignment {
-    color: @accent_fg_color;
+    color: @g13_body_color;
+}
+
+.g13-panel .linked > button,
+.g13-lighting-row button {
+    color: #d6dbd8;
+    border-color: @g13_key_edge_color;
+    background-image: none;
+    background-color: @g13_key_color;
+    box-shadow: none;
+}
+
+.g13-panel .linked > button:hover,
+.g13-lighting-row button:hover {
+    background-color: mix(@g13_key_color, @g13_hud_color, 0.14);
+}
+
+.g13-panel .linked > button:checked {
+    color: @g13_body_color;
+    background-color: @g13_hud_color;
 }
 
 .g13-thumb-direction {
@@ -84,6 +110,7 @@ export const G13_LAYOUT_CSS = `
 `;
 
 const BRIGHTNESS_LEVELS = [64, 128, 192, 255];
+const UNLIT_LEGEND_COLOR = '#8a908d';
 
 function sectionLabel(text) {
     const label = new Gtk.Label({
@@ -118,6 +145,12 @@ export class G13DeviceView {
         this._updatingLighting = false;
         this._hudColor = DEFAULT_HUD_COLOR;
         this._hudBrightness = DEFAULT_HUD_BRIGHTNESS;
+        this._hudCssProvider = new Gtk.CssProvider();
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(),
+            this._hudCssProvider,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1,
+        );
         this.widget = this._buildLayout();
     }
 
@@ -589,6 +622,13 @@ export class G13DeviceView {
     _refreshLightingStatus() {
         if (!this._lightingStatus)
             return;
+
+        const legendColor = this._backlightOn === false
+            ? UNLIT_LEGEND_COLOR
+            : this._hudColor;
+        this._hudCssProvider.load_from_string(
+            `@define-color g13_hud_color ${legendColor};`,
+        );
 
         if (this._backlightOn === false) {
             this._lightingStatus.label =
